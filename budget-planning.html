@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Planning | MediFinance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for premium charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="glass-card" style="border-radius: 0; padding: 1rem 5%;">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse highlight"></i>
+            Medi<span>Finance</span> AI
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="emergency-fund.html">Emergency Fund</a></li>
+            <li><a href="hospital-loan.html">Hospital Loan</a></li>
+            <li><a href="hospital-details.html">Hospitals</a></li>
+            <li><a href="budget-planning.html" class="highlight">Budget AI</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" style="min-height: auto; padding-top: 2rem;">
+        <h2>Smart <span class="highlight">Financial Planning</span></h2>
+        <p>AI-Optimized Budgeting for Health & Emergencies</p>
+    </section>
+
+    <div class="container" style="max-width: 1000px; margin: 0 auto; padding: 0 20px 50px;">
+        <div class="glass-card" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start;">
+
+            <!-- Input Form -->
+            <div>
+                <h3 style="margin-bottom: 20px; color: var(--accent-color);">Your Monthly Finances</h3>
+                <form id="budgetForm">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Monthly Income (₹)</label>
+                        <input type="number" id="monthlyIncome" class="glass-input" placeholder="e.g. 30000" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Fixed Expenses (Rent, EMI, etc.) (₹)</label>
+                        <input type="number" id="expenses" class="glass-input" placeholder="e.g. 15000" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Current Savings (₹)</label>
+                        <input type="number" id="savings" class="glass-input" placeholder="e.g. 5000">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Dependents</label>
+                        <input type="number" id="dependents" class="glass-input" placeholder="e.g. 2">
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Plan
+                    </button>
+                </form>
+            </div>
+
+            <!-- AI Output Section -->
+            <div id="aiAnalysis" style="display: none; height: 100%;">
+                <h3 class="highlight" style="margin-bottom: 20px;"><i class="fa-solid fa-chart-pie"></i> AI
+                    Recommendation</h3>
+
+                <div
+                    style="position: relative; height: 300px; width: 100%; display: flex; justify-content: center; align-items: center;">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+
+                <div class="glass-card"
+                    style="margin-top: 20px; background: rgba(0,0,0,0.4); border: 1px solid var(--primary-color);">
+                    <p class="typing-effect-dynamic" id="aiText"
+                        style="border-left: 3px solid var(--primary-color); padding-left: 10px; font-style: italic;">
+                        Analyzing your financial health...
+                    </p>
+                </div>
+
+                <div id="actionList" style="margin-top: 20px; display: none;">
+                    <h4 style="margin-bottom: 10px; color: var(--gold-accent);">Action Plan:</h4>
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li style="margin-bottom: 10px;"><i class="fa-solid fa-shield-heart highlight"></i> Build
+                            Emergency Fund: <strong id="emergencyTarget">₹0</strong> / month</li>
+                        <li style="margin-bottom: 10px;"><i class="fa-solid fa-piggy-bank highlight"></i> General
+                            Savings: <strong id="savingsTarget">₹0</strong> / month</li>
+                        <li><i class="fa-solid fa-user-doctor highlight"></i> Health Insurance: Recommended cover
+                            <strong>₹5L</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <style>
+        .glass-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        @media (max-width: 768px) {
+            .glass-card {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+
+    <script src="js/script.js"></script>
+    <script>
+        let myChart = null;
+
+        document.getElementById('budgetForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const income = parseFloat(document.getElementById('monthlyIncome').value);
+            const expenses = parseFloat(document.getElementById('expenses').value);
+
+            // Logic
+            const disposable = income - expenses;
+            if (disposable < 0) {
+                alert("Warning: Expenses exceed income! AI cannot generate a savings plan.");
+                return;
+            }
+
+            // Reveal AI section
+            const aiSection = document.getElementById('aiAnalysis');
+            aiSection.style.display = 'block';
+
+            // 50-30-20 Rule Adaptation for Medical Focus
+            // Suggested: 20% savings, but split into Emergency (Medical) & General
+            const recommendedSavings = disposable * 0.4; // 40% of disposable
+            const emergencyChunk = recommendedSavings * 0.6; // 60% of savings to emergency
+            const generalChunk = recommendedSavings * 0.4;
+            const remaining = disposable - recommendedSavings; // Lifestyle/Misc
+
+            // Update Text
+            const aiText = document.getElementById('aiText');
+            aiText.innerText = `Based on your income of ₹${income.toLocaleString()}, you have a surplus of ₹${disposable.toLocaleString()}. I recommend allocating 40% of this surplus heavily towards a medical emergency fund due to high risk factors.`;
+
+            document.getElementById('emergencyTarget').innerText = `₹${Math.round(emergencyChunk).toLocaleString()}`;
+            document.getElementById('savingsTarget').innerText = `₹${Math.round(generalChunk).toLocaleString()}`;
+            document.getElementById('actionList').style.display = 'block';
+
+            // Chart
+            const ctx = document.getElementById('budgetChart').getContext('2d');
+
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Fixed Expenses', 'Emergency Fund', 'General Savings', 'Lifestyle/Misc'],
+                    datasets: [{
+                        data: [expenses, emergencyChunk, generalChunk, remaining],
+                        backgroundColor: [
+                            '#ff4444', // Red for expenses
+                            '#00ff88', // Green for Emergency
+                            '#00d4ff', // Blue for Savings
+                            '#ffd700'  // Gold for Lifestyle
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

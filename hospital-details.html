@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Directory | MediFinance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1.1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+        }
+
+        .hospital-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .hospital-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hospital-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .rating-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: var(--gold-accent);
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bed-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--primary-color);
+        }
+
+        .status-full {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+        }
+
+        /* Map Styles */
+        .map-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .dot-inner {
+            width: 10px;
+            height: 10px;
+            background: var(--gold-accent);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        .dot-pulse {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 215, 0, 0.4);
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: pulse-dot 2s infinite;
+        }
+
+        .map-dot:hover .dot-inner {
+            background: #fff;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 30, 0.95);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.1);
+        }
+
+        .modal-active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #ff4444;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        /* Video Call Animation */
+        .video-connecting {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .pulse-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-color);
+            margin: 0 auto 20px;
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Doctor Card Styles */
+        .doctor-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .doctor-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+        }
+
+        /* Emergency Floating Button */
+        .emergency-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: #ff4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.6);
+            z-index: 1000;
+            animation: pulse-fab 2s infinite;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            font-size: 2rem;
+            border: 2px solid white;
+        }
+
+        @keyframes pulse-fab {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+            }
+
+            70% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 15px rgba(255, 68, 68, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+            }
+        }
+
+        /* Language Switcher */
+        .lang-switch {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="glass-card" style="border-radius: 0; padding: 1rem 5%;">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse highlight"></i>
+            Medi<span>Finance</span> AI
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="emergency-fund.html">Emergency Fund</a></li>
+            <li><a href="hospital-loan.html">Hospital Loan</a></li>
+            <li><a href="hospital-details.html" class="highlight">Hospitals</a></li>
+            <li><a href="budget-planning.html" data-key="nav_budget">Budget AI</a></li>
+            <li>
+                <select class="lang-switch" id="langToggle">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                </select>
+            </li>
+        </ul>
+    </nav>
+
+    <section class="hero" style="min-height: auto; padding-top: 2rem;">
+        <h2 data-key="hero_title">Associated <span class="highlight">Hospitals</span></h2>
+        <p data-key="hero_subtitle">Verified Medical Centers with Direct Loan Support</p>
+    </section>
+
+    <div class="container" style="padding: 0 5% 50px;">
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" class="search-input" placeholder="Search by City, Hospital, or Specialization..."
+                id="searchInput" data-key="search_placeholder">
+        </div>
+
+        <!-- Interactive Map Section -->
+        <div class="glass-card" style="margin-bottom: 3rem; position: relative; overflow: hidden;">
+            <h3 style="margin-bottom: 1rem; text-align: center; color: var(--accent-color);" data-key="map_title">Live
+                Hospital Network</h3>
+            <div style="position: relative; width: 100%; max-width: 600px; margin: 0 auto; aspect-ratio: 1/1;">
+                <!-- Map Image: Satellite View -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/India_satellite_map.jpg/600px-India_satellite_map.jpg"
+                    alt="India Satellite Map"
+                    style="width: 100%; height: 100%; object-fit: cover; opacity: 0.9; border-radius: 10px; filter: contrast(1.2);">
+
+                <!-- Hotspots (Approximated positions for a standard map fit) -->
+                <!-- Delhi -->
+                <div class="map-dot" style="top: 28%; left: 38%;" data-city="Delhi" title="Delhi Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Mumbai -->
+                <div class="map-dot" style="top: 58%; left: 28%;" data-city="Mumbai" title="Mumbai Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Bangalore -->
+                <div class="map-dot" style="top: 78%; left: 38%;" data-city="Bangalore" title="Bangalore Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Chennai -->
+                <div class="map-dot" style="top: 80%; left: 48%;" data-city="Chennai" title="Chennai Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Kolkata -->
+                <div class="map-dot" style="top: 48%; left: 78%;" data-city="Kolkata" title="Kolkata Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Hyderabad -->
+                <div class="map-dot" style="top: 65%; left: 42%;" data-city="Hyderabad" title="Hyderabad Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Pune -->
+                <div class="map-dot" style="top: 60%; left: 30%;" data-city="Pune" title="Pune Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Ahmedabad -->
+                <div class="map-dot" style="top: 45%; left: 25%;" data-city="Ahmedabad" title="Ahmedabad Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+                <!-- Jaipur -->
+                <div class="map-dot" style="top: 35%; left: 35%;" data-city="Jaipur" title="Jaipur Region">
+                    <div class="dot-inner"></div>
+                    <div class="dot-pulse"></div>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;"
+                data-key="map_instruction">Select a
+                location to view hospitals</p>
+        </div>
+
+        <div class="hospital-grid" id="hospitalContainer">
+            <!-- Cards will be injected by JS -->
+        </div>
+
+        <!-- Doctors Section -->
+        <section style="margin-top: 5rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem;" data-key="doctors_title">Top <span
+                    class="highlight">Specialists</span></h2>
+            <div class="hospital-grid" id="doctorContainer">
+                <!-- Doctor Cards injected by JS -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Emergency Floating Button -->
+    <a href="tel:102" class="emergency-fab" title="Emergency Ambulance">
+        <i class="fa-solid fa-truck-medical"></i>
+    </a>
+
+    <!-- Appointment Modal -->
+    <div class="modal-overlay" id="appointmentModal">
+        <div class="modal-content glass-card">
+            <span class="close-modal" onclick="closeModal('appointmentModal')">&times;</span>
+            <h2 id="modalTitle" style="margin-bottom: 1.5rem;">Book Appointment</h2>
+            <form id="bookingForm" onsubmit="handleBooking(event)">
+                <div class="form-group">
+                    <label class="form-label">Patient Name</label>
+                    <input type="text" class="form-input" required placeholder="Enter Full Name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contact Number</label>
+                    <input type="tel" class="form-input" required placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preferred Date</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time Slot</label>
+                    <select class="form-input">
+                        <option>10:00 AM - 11:00 AM</option>
+                        <option>11:00 AM - 12:00 PM</option>
+                        <option>02:00 PM - 03:00 PM</option>
+                        <option>04:00 PM - 05:00 PM</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Video Consult Modal -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-content glass-card">
+            <span class="close-modal" onclick="closeModal('videoModal')">&times;</span>
+            <div class="video-connecting">
+                <div class="pulse-ring">
+                    <i class="fa-solid fa-video"
+                        style="line-height: 72px; font-size: 1.5rem; color: var(--primary-color);"></i>
+                </div>
+                <h3 id="videoTitle">Connecting...</h3>
+                <p style="color: var(--text-muted);">Please wait while we connect you to the secure health line.</p>
+                <div style="margin-top: 20px; padding: 10px; background: rgba(255,0,0,0.1); border-radius: 8px;">
+                    <i class="fa-solid fa-lock" style="color: var(--primary-color);"></i> End-to-End Encrypted
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Call Modal -->
+    <div class="modal-overlay" id="voiceModal">
+        <div class="modal-content glass-card" style="text-align: center;">
+            <span class="close-modal" onclick="closeModal('voiceModal')">&times;</span>
+            <div class="pulse-ring" style="border-color: #00d4ff;">
+                <i class="fa-solid fa-phone" style="line-height: 72px; font-size: 1.5rem; color: #00d4ff;"></i>
+            </div>
+            <h3 id="voiceTitle" style="margin-bottom: 5px;">Calling Dr. Aditi...</h3>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">+91 98765 43210</p>
+
+            <div style="display: flex; justify-content: center; gap: 20px;">
+                <button class="btn-secondary" style="border-radius: 50%; width: 50px; height: 50px; padding: 0;"><i
+                        class="fa-solid fa-microphone-slash"></i></button>
+                <button class="btn-primary" onclick="closeModal('voiceModal')"
+                    style="border-radius: 50%; width: 50px; height: 50px; padding: 0; background: #ff4444; border-color: #ff4444;"><i
+                        class="fa-solid fa-phone-slash"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        const hospitals = [
+            {
+                name: "AIIMS Delhi",
+                location: "Delhi",
+                specialization: "Cardiology, Trauma",
+                rating: 4.9,
+                beds: 45,
+                contact: "+91 11 2658 8500"
+            },
+            {
+                name: "Tata Memorial Hospital",
+                location: "Mumbai",
+                specialization: "Oncology, Surgery",
+                rating: 4.8,
+                beds: 12,
+                contact: "+91 22 2417 7000"
+            },
+            {
+                name: "Narayana Health City",
+                location: "Bangalore",
+                specialization: "Heart, Organ Transplant",
+                rating: 4.7,
+                beds: 25,
+                contact: "+91 80 7122 2222"
+            },
+            {
+                name: "Apollo Hospitals",
+                location: "Chennai",
+                specialization: "Multi-Specialty",
+                rating: 4.8,
+                beds: 8,
+                contact: "+91 44 2829 0200"
+            },
+            {
+                name: "Ruby General Hospital",
+                location: "Kolkata",
+                specialization: "Emergency, Pathology",
+                rating: 4.5,
+                beds: 0,
+                contact: "+91 33 3987 1800"
+            },
+            {
+                name: "Yashoda Hospitals",
+                location: "Hyderabad",
+                specialization: "Neurology, Critical Care",
+                rating: 4.6,
+                beds: 18,
+                contact: "+91 40 4567 4567"
+            },
+            {
+                name: "KEM Hospital",
+                location: "Pune",
+                specialization: "General, Orthopedics",
+                rating: 4.6,
+                beds: 30,
+                contact: "+91 20 2612 9012"
+            },
+            {
+                name: "Civil Hospital",
+                location: "Ahmedabad",
+                specialization: "Trauma, Burn Unit",
+                rating: 4.5,
+                beds: 50,
+                contact: "+91 79 2268 3721"
+            },
+            {
+                name: "SMS Hospital",
+                location: "Jaipur",
+                specialization: "Cardiology, Urology",
+                rating: 4.7,
+                beds: 40,
+                contact: "+91 141 251 8800"
+            }
+        ];
+
+        const container = document.getElementById('hospitalContainer');
+        const input = document.getElementById('searchInput');
+
+        function renderHospitals(filterText = "") {
+            container.innerHTML = "";
+            const filtered = hospitals.filter(h =>
+                h.name.toLowerCase().includes(filterText.toLowerCase()) ||
+                h.specialization.toLowerCase().includes(filterText.toLowerCase()) ||
+                h.location.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-muted);">No hospitals found in this area.</div>`;
+                return;
+            }
+
+            filtered.forEach(h => {
+                const card = document.createElement('div');
+                card.className = "glass-card hospital-card anim-float";
+                card.style.animationDuration = (3 + Math.random() * 2) + "s"; // Random float speed
+
+                const bedClass = h.beds > 0 ? "status-available" : "status-full";
+                const bedText = h.beds > 0 ? `${h.beds} Beds Available` : "Full Capacity";
+
+                card.innerHTML = `
+                    <div class="rating-badge">
+                        <i class="fa-solid fa-star"></i> ${h.rating}
+                    </div>
+                    <div style="width: 50px; height: 50px; background: rgba(0, 255, 136, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 5px;">
+                        <i class="fa-solid fa-hospital-user highlight" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 style="font-size: 1.3rem;">${h.name}</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;"><i class="fa-solid fa-location-dot"></i> ${h.location}</p>
+                    <p style="margin-top: 5px;"><i class="fa-solid fa-stethoscope"></i> ${h.specialization}</p>
+                    
+                    <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                        <span class="bed-status ${bedClass}">${bedText}</span>
+                    </div>
+
+                    <div style="margin-top: 15px; border-top: 1px solid var(--glass-border); padding-top: 15px;">
+                        <a href="tel:${h.contact}" class="btn-secondary" style="font-size: 0.8rem; padding: 8px 15px; text-decoration: none; display: inline-block;">
+                            <i class="fa-solid fa-phone"></i> Call Now
+                        </a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        renderHospitals();
+
+        input.addEventListener('input', (e) => {
+            renderHospitals(e.target.value);
+        });
+
+        // Add Click Events to Map Dots
+        document.querySelectorAll('.map-dot').forEach(dot => {
+            dot.addEventListener('click', () => {
+                const city = dot.getAttribute('data-city');
+                input.value = city;
+                renderHospitals(city);
+                // Scroll to list
+                container.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // --- DOCTORS DATA & RENDERING ---
+        const doctors = [
+            {
+                name: "Dr. Aditi Sharma",
+                specialty: "Cardiologist",
+                hospital: "AIIMS Delhi",
+                experience: "12 Years",
+                rating: 4.9,
+                fees: "₹1500",
+                availability: "Mon-Fri: 10am - 4pm",
+                contact: "+91 98765 43210",
+                image: "https://randomuser.me/api/portraits/women/44.jpg"
+            },
+            {
+                name: "Dr. Rajesh Verma",
+                specialty: "Neurologist",
+                hospital: "Narayana Health City",
+                experience: "15 Years",
+                rating: 4.8,
+                fees: "₹2000",
+                availability: "Tue-Sat: 11am - 5pm",
+                contact: "+91 98765 43211",
+                image: "https://randomuser.me/api/portraits/men/32.jpg"
+            },
+            {
+                name: "Dr. Priya Desai",
+                specialty: "Oncologist",
+                hospital: "Tata Memorial Hospital",
+                experience: "10 Years",
+                rating: 4.9,
+                fees: "₹1200",
+                availability: "Mon-Sat: 9am - 1pm",
+                contact: "+91 98765 43212",
+                image: "https://randomuser.me/api/portraits/women/68.jpg"
+            },
+            {
+                name: "Dr. Vikram Singh",
+                specialty: "Orthopedic Surgeon",
+                hospital: "KEM Hospital",
+                experience: "8 Years",
+                rating: 4.7,
+                fees: "₹1000",
+                availability: "Mon-Fri: 2pm - 8pm",
+                contact: "+91 98765 43213",
+                image: "https://randomuser.me/api/portraits/men/54.jpg"
+            },
+            {
+                name: "Dr. Anjali Mehta",
+                specialty: "Pediatrician",
+                hospital: "Apollo Hospitals",
+                experience: "9 Years",
+                rating: 4.8,
+                fees: "₹800",
+                availability: "Mon-Sat: 10am - 6pm",
+                contact: "+91 98765 43214",
+                image: "https://randomuser.me/api/portraits/women/22.jpg"
+            },
+            {
+                name: "Dr. Suresh Reddy",
+                specialty: "General Surgeon",
+                hospital: "Yashoda Hospitals",
+                experience: "20 Years",
+                rating: 4.6,
+                fees: "₹1800",
+                availability: "Wed-Sun: 12pm - 8pm",
+                contact: "+91 98765 43215",
+                image: "https://randomuser.me/api/portraits/men/11.jpg"
+            },
+            // New Doctors
+            {
+                name: "Dr. Neha Gupta",
+                specialty: "Dermatologist",
+                hospital: "Civil Hospital",
+                experience: "6 Years",
+                rating: 4.5,
+                fees: "₹700",
+                availability: "Mon-Sat: 10am - 2pm",
+                contact: "+91 98765 43216",
+                image: "https://randomuser.me/api/portraits/women/33.jpg"
+            },
+            {
+                name: "Dr. Arun Kumar",
+                specialty: "Psychiatrist",
+                hospital: "SMS Hospital",
+                experience: "14 Years",
+                rating: 4.8,
+                fees: "₹1500",
+                availability: "Thu-Sun: 4pm - 9pm",
+                contact: "+91 98765 43217",
+                image: "https://randomuser.me/api/portraits/men/45.jpg"
+            },
+            {
+                name: "Dr. Kavita Rao",
+                specialty: "Gynecologist",
+                hospital: "Ruby General Hospital",
+                experience: "11 Years",
+                rating: 4.7,
+                fees: "₹1100",
+                availability: "Mon-Fri: 9am - 3pm",
+                contact: "+91 98765 43218",
+                image: "https://randomuser.me/api/portraits/women/55.jpg"
+            },
+            {
+                name: "Dr. Sanjay Patel",
+                specialty: "ENT Specialist",
+                hospital: "Civil Hospital",
+                experience: "7 Years",
+                rating: 4.4,
+                fees: "₹600",
+                availability: "Mon-Sat: 3pm - 7pm",
+                contact: "+91 98765 43219",
+                image: "https://randomuser.me/api/portraits/men/66.jpg"
+            }
+        ];
+
+        const doctorContainer = document.getElementById('doctorContainer');
+
+        function renderDoctors() {
+            doctorContainer.innerHTML = doctors.map(doc => `
+                <div class="doctor-card glass-card">
+                    <img src="${doc.image}" alt="${doc.name}" class="doctor-img">
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <h3 style="font-size: 1.1rem; margin: 0;">${doc.name}</h3>
+                            <span style="color: var(--gold-accent);"><i class="fa-solid fa-star"></i> ${doc.rating}</span>
+                        </div>
+                        <p style="color: var(--primary-color); font-size: 0.9rem; margin-bottom: 2px;">${doc.specialty}</p>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+                            <i class="fa-solid fa-hospital"></i> ${doc.hospital}
+                        </p>
+                        
+                        <div style="font-size: 0.8rem; color: #ddd; margin-bottom: 15px; display: flex; flex-direction: column; gap: 4px;">
+                            <span><i class="fa-regular fa-clock" style="color: var(--accent-color);"></i> ${doc.availability}</span>
+                            <span><i class="fa-solid fa-user-doctor" style="color: var(--accent-color);"></i> Fees: ${doc.fees}</span>
+                            <span><i class="fa-solid fa-phone" style="color: var(--accent-color);"></i> ${doc.contact}</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 50px; gap: 10px;">
+                            <button class="btn-primary" onclick="openBooking('${doc.name}')" style="font-size: 0.8rem; padding: 8px; width: 100%;">
+                                Book Visit
+                            </button>
+                            <button class="btn-secondary" onclick="openVideo('${doc.name}')" style="font-size: 0.8rem; padding: 8px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px;">
+                                <i class="fa-solid fa-video"></i> Consult
+                            </button>
+                            <button class="btn-secondary" onclick="openVoice('${doc.name}')" style="font-size: 0.8rem; padding: 8px; width: 100%; display: flex; align-items: center; justify-content: center;" title="Voice Call">
+                                <i class="fa-solid fa-phone"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        renderDoctors();
+
+        // --- MODAL FUNCTIONS ---
+        function openBooking(docName) {
+            document.getElementById('modalTitle').innerText = `Book Appt: ${docName}`;
+            const modal = document.getElementById('appointmentModal');
+            modal.classList.add('modal-active');
+        }
+
+        function openVideo(docName) {
+            document.getElementById('videoTitle').innerText = `Connecting to ${docName}...`;
+            const modal = document.getElementById('videoModal');
+            modal.classList.add('modal-active');
+
+            // Simulate connection timeout
+            setTimeout(() => {
+                const title = document.getElementById('videoTitle');
+                if (modal.classList.contains('modal-active')) {
+                    title.innerHTML = `<span style="color: var(--primary-color);"><i class="fa-solid fa-circle-check"></i> Connected</span>`;
+                }
+            }, 3000);
+        }
+
+        function openVoice(docName) {
+            document.getElementById('voiceTitle').innerText = `Calling ${docName}...`;
+            const modal = document.getElementById('voiceModal');
+            modal.classList.add('modal-active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('modal-active');
+            // Reset video modal text if needed
+            if (modalId === 'videoModal') {
+                setTimeout(() => {
+                    document.getElementById('videoTitle').innerText = "Connecting...";
+                }, 300);
+            }
+        }
+
+        function handleBooking(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing...`;
+
+            setTimeout(() => {
+                alert('Appointment Confirmed! You will receive an SMS shortly.');
+                closeModal('appointmentModal');
+                btn.innerText = originalText;
+                e.target.reset();
+            }, 1500);
+        }
+
+        // Close modal on outside click
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('modal-active');
+            }
+        }
+
+        // --- LANGUAGE SWITCHER ---
+        const translations = {
+            en: {
+                nav_budget: "Budget AI",
+                hero_title: `Associated <span class="highlight">Hospitals</span>`,
+                hero_subtitle: "Verified Medical Centers with Direct Loan Support",
+                search_placeholder: "Search by City, Hospital, or Specialization...",
+                map_title: "Live Hospital Network",
+                map_instruction: "Select a location to view hospitals",
+                doctors_title: `Top <span class="highlight">Specialists</span>`
+            },
+            hi: {
+                nav_budget: "बजट एआई",
+                hero_title: `सहयोगी <span class="highlight">अस्पताल</span>`,
+                hero_subtitle: "सत्यापित चिकित्सा केंद्र और डायरेक्ट लोन सहायता",
+                search_placeholder: "शहर, अस्पताल या विशेषज्ञता द्वारा खोजें...",
+                map_title: "लाइव अस्पताल नेटवर्क",
+                map_instruction: "अस्पताल देखने के लिए एक स्थान चुनें",
+                doctors_title: `शीर्ष <span class="highlight">विशेषज्ञ</span>`
+            }
+        };
+
+        document.getElementById('langToggle').addEventListener('change', (e) => {
+            const lang = e.target.value;
+            const t = translations[lang];
+
+            // Update text for elements with data-key
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (t[key]) {
+                    if (key.includes('title')) el.innerHTML = t[key]; // For HTML content
+                    else if (el.tagName === 'INPUT') el.placeholder = t[key];
+                    else el.textContent = t[key];
+                }
+            });
+        });
+
+    </script>
+</body>
+
+</html>

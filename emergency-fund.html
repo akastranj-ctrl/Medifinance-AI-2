@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Fund | MediFinance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="glass-card" style="border-radius: 0; padding: 1rem 5%;">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse highlight"></i>
+            Medi<span>Finance</span> AI
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="emergency-fund.html" class="highlight">Emergency Fund</a></li>
+            <li><a href="hospital-loan.html">Hospital Loan</a></li>
+            <li><a href="hospital-details.html">Hospitals</a></li>
+            <li><a href="budget-planning.html">Budget AI</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" style="min-height: auto; padding-top: 2rem;">
+        <h2>Emergency <span class="highlight">Fund Request</span></h2>
+        <p>AI-Powered Quick Approval System</p>
+    </section>
+
+    <div class="container" style="max-width: 800px; margin: 0 auto; padding: 0 20px 50px;">
+        <div class="glass-card">
+            <form id="emergencyForm">
+                <h3 style="margin-bottom: 20px; color: var(--accent-color);">patient / student Details</h3>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Full Name</label>
+                    <input type="text" class="glass-input" placeholder="Enter Name" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Phone Number</label>
+                    <input type="tel" class="glass-input" placeholder="+91 XXXXX XXXXX" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>User Type</label>
+                    <select class="glass-input">
+                        <option>Student</option>
+                        <option>Farmer</option>
+                        <option>Daily Wage Worker</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <h3 style="margin-bottom: 20px; color: var(--accent-color); margin-top: 30px;">Medical Emergency</h3>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Hospital Name</label>
+                    <input type="text" class="glass-input" placeholder="Apollo / Local Hospital">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Required Amount (₹)</label>
+                    <input type="number" id="reqAmount" class="glass-input" placeholder="e.g. 50000" required>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">
+                    <i class="fa-solid fa-bolt"></i> Analyze & Request Fund
+                </button>
+            </form>
+
+            <!-- AI Output Section (Hidden initially) -->
+            <div id="aiOutput"
+                style="display: none; margin-top: 30px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+                <h3 class="highlight"><i class="fa-solid fa-robot"></i> AI Assessment</h3>
+                <p id="aiProcessing" class="typing-effect"
+                    data-text="Analyzing risk profile... Checking gov schemes... Calculating eligibility...">
+                    Analyzing...
+                </p>
+                <div id="aiResult" style="display: none; margin-top: 15px;">
+                    <div
+                        style="background: rgba(0,255,136,0.1); padding: 15px; border-radius: 10px; border: 1px solid var(--primary-color);">
+                        <p><strong>Approved Support:</strong> <span class="highlight" style="font-size: 1.5rem;">₹<span
+                                    id="approvedAmount">0</span></span></p>
+                        <p style="font-size: 0.9rem; color: #ddd; margin-top: 5px;">Suggested Scheme: <span
+                                id="schemeName">Ayushman Bharat Match</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extra Styles for Form -->
+    <style>
+        .glass-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .glass-input:focus {
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        option {
+            background: var(--bg-dark);
+        }
+    </style>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Inline logic for specific page behavior (can be moved to main script later)
+        document.getElementById('emergencyForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const amount = document.getElementById('reqAmount').value;
+
+            // Show AI processing
+            document.getElementById('aiOutput').style.display = 'block';
+            document.getElementById('aiResult').style.display = 'none';
+
+
+            setTimeout(() => {
+                document.getElementById('aiProcessing').innerText = "Analysis Complete.";
+                document.getElementById('aiResult').style.display = 'block';
+
+                // Simple AI Logic: 80% of requested amount
+                const approved = Math.floor(amount * 0.8);
+
+                // Animate info
+                let current = 0;
+                const timer = setInterval(() => {
+                    current += Math.ceil(approved / 20);
+                    if (current >= approved) {
+                        current = approved;
+                        clearInterval(timer);
+                    }
+                    document.getElementById('approvedAmount').innerText = current.toLocaleString();
+                }, 30);
+
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>

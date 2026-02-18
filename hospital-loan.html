@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Loan | MediFinance AI</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .glass-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .glass-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .result-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--primary-color);
+            display: none;
+            /* Hidden by default */
+        }
+
+        .chart-bar {
+            height: 20px;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <nav class="glass-card" style="border-radius: 0; padding: 1rem 5%;">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse highlight"></i>
+            Medi<span>Finance</span> AI
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="emergency-fund.html">Emergency Fund</a></li>
+            <li><a href="hospital-loan.html" class="highlight">Hospital Loan</a></li>
+            <li><a href="hospital-details.html">Hospitals</a></li>
+            <li><a href="budget-planning.html">Budget AI</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" style="min-height: auto; padding-top: 2rem;">
+        <h2>Medical <span class="highlight">Loan Application</span></h2>
+        <p>Instant Eligibility Check & EMI Calculator</p>
+    </section>
+
+    <div class="container" style="max-width: 900px; margin: 0 auto; padding: 0 20px 50px;">
+        <div class="glass-card">
+            <form id="loanForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="input-group">
+                        <label class="input-label">Monthly Income (₹)</label>
+                        <input type="number" id="income" class="glass-input" placeholder="e.g. 25000" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Existing Loan EMIs (₹)</label>
+                        <input type="number" id="existingEmi" class="glass-input" placeholder="e.g. 5000" value="0">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Loan Amount Required (₹)</label>
+                    <input type="number" id="loanAmount" class="glass-input" placeholder="e.g. 100000" required>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Loan Tenure (Years)</label>
+                    <input type="range" id="tenure" min="1" max="5" value="2" class="glass-input" style="padding: 0;">
+                    <div
+                        style="display: flex; justify-content: space-between; margin-top: 5px; color: var(--text-muted);">
+                        <span>1 Year</span>
+                        <span id="tenureValue" class="highlight">2 Years</span>
+                        <span>5 Years</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">
+                    <i class="fa-solid fa-calculator"></i> Check Eligibility & Calculate EMI
+                </button>
+            </form>
+
+            <!-- Results Section -->
+            <div id="loanResult" class="result-card">
+                <h3 class="highlight"><i class="fa-solid fa-check-circle"></i> AI Assessment Complete</h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                    <div>
+                        <p style="color: var(--text-muted);">Eligible Amount</p>
+                        <h2 id="eligibleAmount">₹0</h2>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-muted);">Estimated EMI</p>
+                        <h2 id="emiAmount" class="highlight">₹0 / month</h2>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <p style="margin-bottom: 5px;">Approval Probability</p>
+                    <div class="chart-bar">
+                        <div id="approvalBar" class="chart-fill"></div>
+                    </div>
+                    <p id="approvalText"
+                        style="text-align: right; margin-top: 5px; font-size: 0.9rem; color: var(--accent-color);">
+                        Calculating...</p>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                    <p><i class="fa-solid fa-lightbulb" style="color: var(--gold-accent);"></i> <strong>AI
+                            Insight:</strong> <span id="aiInsight">Based on your income, this loan is affordable.</span>
+                    </p>
+                </div>
+
+                <button class="btn-secondary" style="width: 100%; margin-top: 20px;">Proceed to Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Tenure Slider Update
+        const tenureInput = document.getElementById('tenure');
+        const tenureValue = document.getElementById('tenureValue');
+        tenureInput.addEventListener('input', (e) => {
+            tenureValue.innerText = e.target.value + " Year" + (e.target.value > 1 ? "s" : "");
+        });
+
+        // Loan Calculator Logic
+        document.getElementById('loanForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const income = parseFloat(document.getElementById('income').value);
+            const existingEmi = parseFloat(document.getElementById('existingEmi').value) || 0;
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+            const tenureYears = parseFloat(tenureInput.value);
+
+            // Simple Logic
+            // Max EMI capacity = 50% of income - existing emis
+            const maxEmiCapacity = (income * 0.5) - existingEmi;
+
+            // Calculate EMI for requested loan (Interest rate 10% flat for demo)
+            const interestRate = 0.10;
+            const totalRepayment = loanAmount + (loanAmount * interestRate * tenureYears);
+            const monthlyEmi = totalRepayment / (tenureYears * 12);
+
+            // Eligibility Check
+            let eligibleAmount = 0;
+            let approvalChance = 0;
+            let insightText = "";
+
+            if (maxEmiCapacity <= 0) {
+                approvalChance = 0;
+                insightText = "Your current liabilities are too high for a new loan.";
+            } else {
+                // How much loan can they actually afford?
+                // Reverse EMI calc: (maxEmi * months) / (1 + rate*years) roughly
+                const affordableTotal = maxEmiCapacity * tenureYears * 12;
+                const affordablePrincipal = affordableTotal / (1 + interestRate * tenureYears);
+
+                eligibleAmount = Math.floor(affordablePrincipal);
+
+                if (monthlyEmi <= maxEmiCapacity) {
+                    approvalChance = 95;
+                    insightText = "Excellent! You are well within the safe borrowing limit.";
+                    eligibleAmount = Math.max(eligibleAmount, loanAmount); // If they asked for less than max, show they can get at least what they asked
+                } else {
+                    approvalChance = Math.floor((maxEmiCapacity / monthlyEmi) * 100);
+                    insightText = `Verifying... We recommend a lower amount of ₹${eligibleAmount.toLocaleString()} to keep EMIs affordable.`;
+                }
+            }
+
+            // Display Results
+            const resultCard = document.getElementById('loanResult');
+            resultCard.style.display = 'block';
+
+            // Animate Numbers
+            document.getElementById('eligibleAmount').innerText = "₹" + eligibleAmount.toLocaleString();
+            document.getElementById('emiAmount').innerText = "₹" + Math.floor(monthlyEmi).toLocaleString() + " / month";
+            document.getElementById('aiInsight').innerText = insightText;
+
+            // Bar Animation
+            const bar = document.getElementById('approvalBar');
+            const text = document.getElementById('approvalText');
+
+            // Reset for animation
+            bar.style.width = '0%';
+
+            setTimeout(() => {
+                bar.style.width = approvalChance + '%';
+                text.innerText = approvalChance + '% Probability';
+
+                if (approvalChance < 50) {
+                    bar.style.background = 'linear-gradient(90deg, #ff4444, #ff8800)';
+                } else {
+                    bar.style.background = 'linear-gradient(90deg, var(--primary-color), var(--accent-color))';
+                }
+            }, 100);
+        });
+    </script>
+</body>
+
+</html>
